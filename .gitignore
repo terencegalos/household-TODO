@@ -19,6 +19,7 @@
 
 # production
 /build
+housekeeping.db
 
 # misc
 .DS_Store
@@ -39,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local runtime logs
+.logs/
+
+# project-specific files
+dump.json
+.github/copilot-instructions.md

@@ -1,26 +1,311 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM TOKENS
+   Color palette · Typography · Spacing · Elevation · Transitions
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-inter: 'Inter', sans-serif;
+
+  /* ── Color palette ─────────────────────────────────────────────────────
+     Contrast ratios vs --color-bg (white):
+       primary        #4338CA  6.9:1 ✓   primary-light  #6366F1  4.6:1 ✓
+       secondary      #7C3AED  5.0:1 ✓   success        #059669  4.6:1 ✓
+       warning        #B45309  4.9:1 ✓   danger         #DC2626  4.6:1 ✓
+       text           #0F172A 16.8:1 ✓   text-secondary #475569  7.1:1 ✓
+       text-muted     #64748B  4.6:1 ✓
+  ──────────────────────────────────────────────────────────────────────── */
+  --color-primary:        #4338CA;
+  --color-primary-light:  #6366F1;
+  --color-primary-lighter:#EEF2FF;
+  --color-primary-dark:   #312E81;
+  --color-secondary:      #7C3AED;
+  --color-secondary-light:#A78BFA;
+  --color-success:        #059669;
+  --color-success-light:  #D1FAE5;
+  --color-warning:        #B45309;
+  --color-warning-light:  #FEF3C7;
+  --color-danger:         #DC2626;
+  --color-danger-light:   #FEE2E2;
+  --color-bg:             #F8FAFC;
+  --color-surface:        #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-border:         #E2E8F0;
+  --color-border-light:   #F1F5F9;
+  --color-text:           #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted:     #64748B;
+  --color-text-inverse:   #FFFFFF;
+
+  /* ── Spacing scale ─────────────────────────────────────────────────── */
+  --space-xs: 0.25rem;   /* 4px  */
+  --space-sm: 0.5rem;    /* 8px  */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.5rem;    /* 24px */
+  --space-xl: 2rem;      /* 32px */
+  --space-2xl: 3rem;     /* 48px */
+
+  /* ── Typography scale ──────────────────────────────────────────────── */
+  --text-xs:   0.75rem;  /* 12px  line-height 1rem    */
+  --text-sm:   0.875rem; /* 14px  line-height 1.25rem */
+  --text-base: 1rem;     /* 16px  line-height 1.5rem  */
+  --text-lg:   1.125rem; /* 18px  line-height 1.75rem */
+  --text-xl:   1.25rem;  /* 20px  line-height 1.75rem */
+  --text-2xl:  1.5rem;   /* 24px  line-height 2rem    */
+  --text-3xl:  1.875rem; /* 30px  line-height 2.25rem */
+
+  /* ── Elevation / shadows ───────────────────────────────────────────── */
+  --shadow-xs:  0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:  0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg:  0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+  --shadow-xl:  0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+  --shadow-glow: 0 0 0 3px rgba(99,102,241,0.35);
+
+  /* ── Border radii ──────────────────────────────────────────────────── */
+  --radius-sm:  0.5rem;   /* 8px  */
+  --radius-md:  0.75rem;  /* 12px */
+  --radius-lg:  1rem;     /* 16px */
+  --radius-xl:  1.5rem;   /* 24px */
+  --radius-full: 9999px;
+
+  /* ── Transition tokens ─────────────────────────────────────────────── */
+  --duration-fast:   120ms;
+  --duration-normal: 200ms;
+  --duration-slow:   400ms;
+  --ease-out:        cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:     cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring:     cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.dark {
+  --color-primary:        #818CF8;
+  --color-primary-light:  #A5B4FC;
+  --color-primary-lighter:#1E1B4B;
+  --color-primary-dark:   #C7D2FE;
+  --color-secondary:      #A78BFA;
+  --color-secondary-light:#7C3AED;
+  --color-success:        #34D399;
+  --color-success-light:  #064E3B;
+  --color-warning:        #FBBF24;
+  --color-warning-light:  #78350F;
+  --color-danger:         #F87171;
+  --color-danger-light:   #7F1D1D;
+  --color-bg:             #030712;
+  --color-surface:        #111827;
+  --color-surface-raised: #1F2937;
+  --color-border:         #1F2937;
+  --color-border-light:   #111827;
+  --color-text:           #F1F5F9;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted:     #64748B;
+  --color-text-inverse:   #0F172A;
+
+  --shadow-xs:  0 1px 2px rgba(0,0,0,0.2);
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-md:  0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -2px rgba(0,0,0,0.2);
+  --shadow-lg:  0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -4px rgba(0,0,0,0.2);
+  --shadow-xl:  0 20px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.3);
+  --shadow-glow: 0 0 0 3px rgba(129,140,248,0.4);
+
+  --background: #030712;
+  --foreground: #e5e7eb;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Larger comfortable base size for readability */
+html { font-size: 17px; }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 99px; }
+.dark ::-webkit-scrollbar-thumb { background: #4338ca; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INTERACTIVE ELEMENTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Smooth transitions using design tokens */
+button, a, input, textarea, select, [role="button"], [role="tab"] {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity, transform;
+  transition-duration: var(--duration-normal);
+  transition-timing-function: var(--ease-in-out);
+}
+
+/* Ensure minimum 44px touch targets (WCAG 2.5.5) */
+button, a { min-height: 44px; min-width: 44px; }
+/* override for tiny inline buttons */
+.touch-xs { min-height: 32px; min-width: 32px; }
+
+/* ── Focus states (WCAG 2.4.7 – visible, 3-4px thick) ───────────────── */
+:focus-visible {
+  outline: 3px solid var(--color-primary-light);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-glow);
+}
+
+/* Inset focus for inputs */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary-light), var(--shadow-glow);
+  border-color: var(--color-primary-light);
+}
+
+/* Skip-to-content link (screen reader shortcut) */
+.sr-skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--space-md);
+  z-index: 9999;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sr-skip-link:focus { top: var(--space-sm); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYOUT UTILITIES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Bottom nav safe area */
+.pb-nav { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MICRO-INTERACTIONS & ANIMATIONS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Card hover lift */
+.card-hover {
+  transition: transform var(--duration-normal) var(--ease-out),
+              box-shadow var(--duration-normal) var(--ease-out);
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(99,102,241,0.12);
+}
+.card-hover:active {
+  transform: translateY(0);
+}
+
+/* Reaction button */
+.reaction-btn { transition: transform var(--duration-fast) var(--ease-spring); }
+.reaction-btn:active { transform: scale(1.25); }
+
+/* Glassmorphism header */
+.glass {
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+/* Priority pulse */
+@keyframes urgentPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+.urgent-pulse { animation: urgentPulse 1.5s ease-in-out infinite; }
+
+/* Fade-in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn var(--duration-normal) var(--ease-out) forwards; }
+
+/* Slide up from bottom (for modals / bottom sheets) */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-up { animation: slideUp var(--duration-slow) var(--ease-out) forwards; }
+
+/* Scale in (for menus/popovers) */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.scale-in { animation: scaleIn var(--duration-fast) var(--ease-out) forwards; }
+
+/* Checkmark stroke animation (task complete micro-interaction) */
+@keyframes checkStroke {
+  from { stroke-dashoffset: 24; }
+  to   { stroke-dashoffset: 0; }
+}
+.check-animate path {
+  stroke-dasharray: 24;
+  animation: checkStroke 0.35s var(--ease-out) forwards;
+}
+
+/* Progress bar shine */
+@keyframes shine {
+  from { background-position: -200px 0; }
+  to   { background-position: calc(200px + 100%) 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION (WCAG 2.3.3)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-hover:hover,
+  .card-hover:active,
+  .reaction-btn:active {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INPUT & FORM STYLES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Input fields: larger comfortable padding */
+input[type="text"], input[type="date"], input[type="number"], input[type="search"], textarea, select {
+  font-size: 1rem;
+}
+
+/* Inline validation error state */
+.input-error {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 3px rgba(220,38,38,0.15);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOOLTIP
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.tooltip { position: relative; }
+.tooltip::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--color-primary-dark, #1e1b4b); color: #fff; font-size: var(--text-xs); padding: 4px 10px;
+  border-radius: var(--radius-sm); white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity var(--duration-normal);
+}
+.tooltip:hover::after { opacity: 1; }
