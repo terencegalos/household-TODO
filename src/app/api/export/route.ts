@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getDb, rowToTask, rowToNote } from '@/lib/db';
+import { getSessionUserId } from '@/lib/session';
 
 /** GET /api/export?format=json|csv
  *  Exports all tasks (and notes for JSON) as a downloadable file.
  */
 export async function GET(req: Request) {
   try {
+    const sessionUserId = await getSessionUserId();
+    if (!sessionUserId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
     const { searchParams } = new URL(req.url);
     const format = searchParams.get('format') ?? 'json';
     const db = getDb();

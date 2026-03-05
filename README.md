@@ -18,7 +18,7 @@ The app uses a **Next.js** frontend backed by a **SQLite database** (via `better
 | **Calendar View** | Monthly calendar with coloured dot indicators; tap a day to see its tasks |
 | **Notes** | Personal notes with search, edit and delete |
 | **Activity Feed** | Timestamped log of all task actions and comments |
-| **User Switching** | Admin can see all tasks; housekeepers and family see their own |
+| **Role-based Accounts** | Sign in as one account at a time; use **Sign out** to change user. Server enforces task edits for admin/assignees and note edits for owner/admin |
 | **Emoji Reactions** | React to tasks and comments with 👍 ❤️ 🔥 👏 😂 😮 |
 | **Threaded Comments** | Add comments to any task; comments support reactions too |
 | **Browser Notifications** | Overdue and due-today tasks trigger browser push notifications (polls every 5 min) |
@@ -109,6 +109,16 @@ Data is stored in **`housekeeping.db`** (SQLite) in the project root, created au
 
 - Node.js 18 or newer
 - npm 9 or newer
+
+### Session security
+
+Set a session signing secret in `.env.local`:
+
+```bash
+SESSION_SECRET=replace-with-a-long-random-string
+```
+
+> Use a strong unique value in production. If unset, the app falls back to a dev-only default.
 
 ### Install and run
 

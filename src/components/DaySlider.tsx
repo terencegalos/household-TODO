@@ -18,11 +18,11 @@ export default function DaySlider({ date, onChange }: DaySliderProps) {
   });
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl p-2 shadow-sm border border-gray-100 dark:border-gray-800">
+    <div className="bg-[var(--color-surface)] rounded-2xl p-2 shadow-sm border border-[var(--color-border-light)] dark:border-gray-800">
       <div className="flex items-center gap-2">
         <button
           onClick={() => onChange(shiftDate(date, -1))}
-          className="touch-xs px-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
+          className="touch-xs px-3 rounded-xl bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-lighter)] hover:text-[var(--color-primary)]"
           aria-label="View previous day"
         >
           ‹
@@ -30,13 +30,13 @@ export default function DaySlider({ date, onChange }: DaySliderProps) {
         <div className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold text-center ${
           isToday
             ? 'bg-indigo-500 text-white'
-            : 'bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-100'
+            : 'bg-[var(--color-surface-raised)] text-[var(--color-text)]'
         }`}>
           {isToday ? `Today · ${label}` : label}
         </div>
         <button
           onClick={() => onChange(shiftDate(date, 1))}
-          className="touch-xs px-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
+          className="touch-xs px-3 rounded-xl bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-lighter)] hover:text-[var(--color-primary)]"
           aria-label="View next day"
         >
           ›

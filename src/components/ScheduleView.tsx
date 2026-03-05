@@ -53,18 +53,18 @@ export default function ScheduleView() {
   return (
     <div className="space-y-4 fade-in">
       {/* Calendar card */}
-      <div className="bg-white dark:bg-gray-900 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
+      <div className="bg-[var(--color-surface)] rounded-3xl p-4 shadow-sm border border-[var(--color-border-light)] dark:border-gray-800">
         {/* Month nav */}
         <div className="flex items-center justify-between mb-4">
-          <button onClick={prevMonth} className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500">‹</button>
+          <button onClick={prevMonth} className="p-2 rounded-xl hover:bg-[var(--color-surface-raised)] text-[var(--color-text-muted)]">‹</button>
           <h3 className="font-bold text-base">{MONTH_NAMES[curr.month]} {curr.year}</h3>
-          <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500">›</button>
+          <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-[var(--color-surface-raised)] text-[var(--color-text-muted)]">›</button>
         </div>
 
         {/* Day labels */}
         <div className="grid grid-cols-7 mb-1">
           {DAY_NAMES.map(d => (
-            <div key={d} className="text-center text-[10px] font-semibold text-gray-400 dark:text-gray-500 py-1">{d}</div>
+            <div key={d} className="text-center text-[10px] font-semibold text-[var(--color-text-muted)] py-1">{d}</div>
           ))}
         </div>
 
@@ -97,7 +97,7 @@ export default function ScheduleView() {
                     ? 'bg-indigo-500 text-white shadow-md scale-105'
                     : isToday
                       ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-300 dark:ring-indigo-700'
-                      : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300'
+                      : 'hover:bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)]'
                 }`}
               >
                 {day}
@@ -111,14 +111,14 @@ export default function ScheduleView() {
       </div>
 
       {/* Selected day tasks */}
-      <div className="bg-white dark:bg-gray-900 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
+      <div className="bg-[var(--color-surface)] rounded-3xl p-4 shadow-sm border border-[var(--color-border-light)] dark:border-gray-800">
         <h3 className="font-bold text-base mb-3 flex items-center gap-2">
           📅 {new Date(selectedDate + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
-          <span className="ml-auto text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-full">{selectedTasks.length} tasks</span>
+          <span className="ml-auto text-xs bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] px-2 py-0.5 rounded-full">{selectedTasks.length} tasks</span>
         </h3>
 
         {selectedTasks.length === 0 ? (
-          <div className="text-center py-8 text-gray-400">
+          <div className="text-center py-8 text-[var(--color-text-muted)]">
             <div className="text-4xl mb-2">🎉</div>
             <p className="text-sm">No tasks scheduled for this day</p>
             <button
@@ -135,15 +135,15 @@ export default function ScheduleView() {
               return (
                 <div
                   key={task.id}
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50 dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--color-surface-raised)] hover:bg-[var(--color-primary-lighter)] transition-colors"
                 >
                   <span className="text-xl">{CATEGORY_CONFIG[task.category].icon}</span>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium truncate ${effectiveStatus === 'done' ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-800 dark:text-gray-100'}`}>
+                    <p className={`text-sm font-medium truncate ${effectiveStatus === 'done' ? 'line-through text-[var(--color-text-muted)]' : 'text-[var(--color-text)]'}`}>
                       {task.title}
                     </p>
                     {task.timeEstimate && (
-                      <p className="text-xs text-gray-400 dark:text-gray-500">⏱ {task.timeEstimate}m</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">⏱ {task.timeEstimate}m</p>
                     )}
                     {task.recurring !== 'none' && (
                       <p className="text-xs text-indigo-500 dark:text-indigo-300">🔁 {task.recurring}</p>

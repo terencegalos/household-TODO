@@ -188,7 +188,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* Bottom nav safe area */
-.pb-nav { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+.pb-nav { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    MICRO-INTERACTIONS & ANIMATIONS
@@ -200,8 +200,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
               box-shadow var(--duration-normal) var(--ease-out);
 }
 .card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(99,102,241,0.12);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 .card-hover:active {
   transform: translateY(0);
@@ -288,6 +288,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 /* Input fields: larger comfortable padding */
 input[type="text"], input[type="date"], input[type="number"], input[type="search"], textarea, select {
   font-size: 1rem;
+  color: var(--color-text);
+}
+
+input[type="text"]::placeholder,
+input[type="search"]::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
 }
 
 /* Inline validation error state */

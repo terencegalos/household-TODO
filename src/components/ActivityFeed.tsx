@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useApp } from '@/contexts/AppContext';
 import { ActivityItem } from '@/types';
 
@@ -24,7 +25,19 @@ function timeAgo(iso: string) {
 }
 
 export default function ActivityFeed() {
-  const { state, getUserById } = useApp();
+  const { state, dispatch, currentUser, getUserById } = useApp();
+
+  // Mark all activity as read when this view is open
+  useEffect(() => {
+    if (!currentUser.id) return;
+    dispatch({ type: 'MARK_ACTIVITY_READ', userId: currentUser.id, at: new Date().toISOString() });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser.id]);
+
+  const readAt = state.activityReadAt[currentUser.id];
+
+  const isUnread = (item: ActivityItem) =>
+    item.userId !== currentUser.id && (!readAt || new Date(item.createdAt) > new Date(readAt));
 
   // Group by date
   const groups: Record<string, typeof state.activity> = {};
@@ -49,7 +62,11 @@ export default function ActivityFeed() {
           {items.map(item => {
             const user = getUserById(item.userId);
             return (
-              <article key={item.id} className="fade-in bg-[var(--color-surface)] rounded-2xl p-4 shadow-[var(--shadow-sm)] border border-[var(--color-border-light)] dark:border-gray-800 flex gap-3">
+              <article key={item.id} className={`fade-in bg-[var(--color-surface)] rounded-2xl p-4 shadow-[var(--shadow-sm)] border flex gap-3 ${
+                  isUnread(item)
+                    ? 'border-indigo-300 dark:border-indigo-700'
+                    : 'border-[var(--color-border-light)] dark:border-gray-800'
+                }`}>
                 {/* Avatar */}
                 <div className="w-10 h-10 rounded-full bg-[var(--color-primary-lighter)] flex items-center justify-center text-lg shrink-0" aria-hidden="true">
                   {user?.avatar ?? '👤'}
@@ -64,7 +81,14 @@ export default function ActivityFeed() {
                         <span className="font-medium text-[var(--color-primary)]">&ldquo;{item.taskTitle}&rdquo;</span>
                       )}
                     </p>
-                    <span className="text-2xl shrink-0" aria-hidden="true">{TYPE_ICONS[item.type]}</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {isUnread(item) && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold uppercase tracking-wide">
+                          New
+                        </span>
+                      )}
+                      <span className="text-2xl" aria-hidden="true">{TYPE_ICONS[item.type]}</span>
+                    </div>
                   </div>
                   <p className="text-xs text-[var(--color-text-muted)] mt-1">{timeAgo(item.createdAt)}</p>
                   {/* Role badge */}

@@ -24,6 +24,7 @@ interface AppState {
   selectedDate: string;
   apiReady: boolean;
   loggedIn: boolean;
+  activityReadAt: Record<string, string>; // userId -> ISO timestamp
 }
 
 type Action =
@@ -45,7 +46,7 @@ type Action =
   | { type: 'UPDATE_NOTE'; note: Note }
   | { type: 'DELETE_NOTE'; id: string }
   | { type: 'ADD_ACTIVITY'; item: ActivityItem }
-  | { type: 'SET_CURRENT_USER'; userId: string }
+  | { type: 'MARK_ACTIVITY_READ'; userId: string; at: string }
   | { type: 'SET_LOGGED_IN'; loggedIn: boolean }
   | { type: 'HYDRATE'; state: Partial<AppState> };
 
@@ -72,7 +73,6 @@ function reducer(state: AppState, action: Action): AppState {
     case 'SET_FILTER_CATEGORY': return { ...state, filterCategory: action.category };
     case 'SET_FILTER_PRIORITY': return { ...state, filterPriority: action.priority };
     case 'SET_SELECTED_DATE': return { ...state, selectedDate: action.date };
-    case 'SET_CURRENT_USER': return { ...state, currentUserId: action.userId };
     case 'SET_LOGGED_IN': return { ...state, loggedIn: action.loggedIn };
     case 'ADD_TASK': return { ...state, tasks: [action.task, ...state.tasks] };
     case 'UPDATE_TASK': return { ...state, tasks: state.tasks.map(t => t.id === action.task.id ? action.task : t) };
@@ -116,6 +116,7 @@ function reducer(state: AppState, action: Action): AppState {
     case 'UPDATE_NOTE': return { ...state, notes: state.notes.map(n => n.id === action.note.id ? action.note : n) };
     case 'DELETE_NOTE': return { ...state, notes: state.notes.filter(n => n.id !== action.id) };
     case 'ADD_ACTIVITY': return { ...state, activity: [action.item, ...state.activity].slice(0, 100) };
+    case 'MARK_ACTIVITY_READ': return { ...state, activityReadAt: { ...state.activityReadAt, [action.userId]: action.at } };
     default: return state;
   }
 }
@@ -132,6 +133,7 @@ const INITIAL_STATE: AppState = {
   selectedDate: toDateKey(new Date()),
   apiReady: false,
   loggedIn: false,
+  activityReadAt: {},
 };
 
 // ── API fire-and-forget ────────────────────────────────────────────────────
@@ -167,6 +169,7 @@ interface AppContextValue {
   getTaskComments: (taskId: string) => Comment[];
   filteredTasks: Task[];
   stats: { total: number; done: number; inProgress: number; pending: number; overdue: number };
+  unreadActivityCount: number;
   login: (userId: string, pin?: string) => Promise<string | null>;
   logout: () => void;
   refreshData: () => Promise<void>;
@@ -178,8 +181,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, rawDispatch] = useReducer(reducer, INITIAL_STATE);
   const initialized = useRef(false);
 
-  const hydrateFromApi = useCallback(async (userId: string) => {
-    const data = await fetch('/api/data').then(r => r.json());
+  const hydrateFromApi = useCallback(async () => {
+    const res = await fetch('/api/data');
+    if (res.status === 401) {
+      rawDispatch({
+        type: 'HYDRATE',
+        state: {
+          loggedIn: false,
+          currentUserId: '',
+          tasks: [],
+          users: [],
+          comments: [],
+          notes: [],
+          activity: [],
+        },
+      });
+      return false;
+    }
+    if (!res.ok) throw new Error('Failed to load app data');
+
+    const data = await res.json() as {
+      tasks?: Task[];
+      users?: User[];
+      comments?: Comment[];
+      notes?: Note[];
+      activity?: ActivityItem[];
+      sessionUserId?: string;
+    };
+
     rawDispatch({
       type: 'HYDRATE',
       state: {
@@ -188,10 +217,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         comments: data.comments ?? [],
         notes: data.notes ?? [],
         activity: data.activity ?? [],
-        currentUserId: userId,
-        loggedIn: true,
+        currentUserId: data.sessionUserId ?? '',
+        loggedIn: Boolean(data.sessionUserId),
       },
     });
+    return true;
   }, []);
 
   // Wrapped dispatch: update state + sync to API
@@ -206,16 +236,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     initialized.current = true;
 
     const dark = localStorage.getItem('hk-dark') === '1';
-    rawDispatch({ type: 'HYDRATE', state: { darkMode: dark } });
+    const storedReadAt = localStorage.getItem('hk-activity-read-at');
+    const activityReadAt = storedReadAt ? (JSON.parse(storedReadAt) as Record<string, string>) : {};
+    rawDispatch({ type: 'HYDRATE', state: { darkMode: dark, activityReadAt } });
 
-    const session = localStorage.getItem('hk-session');
-    if (!session) return; // not logged in
-
-    hydrateFromApi(session)
-      .catch(() => {
-        // API unreachable — still mark ready so UI renders
-        rawDispatch({ type: 'HYDRATE', state: { loggedIn: true, currentUserId: session } });
+    hydrateFromApi().catch(() => {
+      rawDispatch({
+        type: 'HYDRATE',
+        state: {
+          loggedIn: false,
+          currentUserId: '',
+          tasks: [],
+          users: [],
+          comments: [],
+          notes: [],
+          activity: [],
+        },
       });
+    });
   }, [hydrateFromApi]);
 
   // Persist dark mode preference
@@ -223,6 +261,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('hk-dark', state.darkMode ? '1' : '0');
     document.documentElement.classList.toggle('dark', state.darkMode);
   }, [state.darkMode]);
+
+  // Persist activity read timestamps
+  useEffect(() => {
+    if (Object.keys(state.activityReadAt).length > 0) {
+      localStorage.setItem('hk-activity-read-at', JSON.stringify(state.activityReadAt));
+    }
+  }, [state.activityReadAt]);
 
   // ── Auth helpers ──────────────────────────────────────────────────────────
   const login = useCallback(async (userId: string, pin = ''): Promise<string | null> => {
@@ -233,21 +278,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const body = await res.json().catch(() => ({}));
       return (body as { error?: string }).error ?? 'Login failed';
     }
-    localStorage.setItem('hk-session', userId);
-    await hydrateFromApi(userId);
+    await hydrateFromApi();
     return null; // success
   }, [hydrateFromApi]);
 
   const logout = useCallback(() => {
+    void fetch('/api/auth/logout', { method: 'POST' }).catch(console.error);
     localStorage.removeItem('hk-session');
-    rawDispatch({ type: 'HYDRATE', state: { loggedIn: false, currentUserId: '', tasks: [], comments: [], notes: [], activity: [] } });
+    rawDispatch({ type: 'HYDRATE', state: { loggedIn: false, currentUserId: '', tasks: [], users: [], comments: [], notes: [], activity: [] } });
   }, []);
 
   const refreshData = useCallback(async () => {
-    const userId = state.currentUserId || localStorage.getItem('hk-session') || '';
-    if (!userId) return;
-    await hydrateFromApi(userId);
-  }, [hydrateFromApi, state.currentUserId]);
+    await hydrateFromApi();
+  }, [hydrateFromApi]);
 
   // ── Derived values ────────────────────────────────────────────────────────
   const currentUser = state.users.find(u => u.id === state.currentUserId) ?? (state.users[0] ?? { id: '', name: '', role: 'family', avatar: '👤', color: 'gray' } as User);
@@ -276,8 +319,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     overdue: dayTasks.filter(t => getTaskStatusForDate(t, state.selectedDate) === 'overdue').length,
   };
 
+  const unreadActivityCount = state.currentUserId
+    ? state.activity.filter(item => {
+        if (item.userId === state.currentUserId) return false;
+        const readAt = state.activityReadAt[state.currentUserId];
+        if (!readAt) return true;
+        return new Date(item.createdAt) > new Date(readAt);
+      }).length
+    : 0;
+
   return (
-    <AppContext.Provider value={{ state, dispatch, currentUser, getUserById, getTaskComments, filteredTasks, stats, login, logout, refreshData }}>
+    <AppContext.Provider value={{ state, dispatch, currentUser, getUserById, getTaskComments, filteredTasks, stats, unreadActivityCount, login, logout, refreshData }}>
       {children}
     </AppContext.Provider>
   );

@@ -16,31 +16,33 @@ import TaskModal from './TaskModal';
 import DaySlider from './DaySlider';
 import { getTaskStatusForDate } from '@/lib/taskSchedule';
 
-const STATUS_GROUPS: { status: TaskStatus | 'overdue'; label: string; icon: string }[] = [
-  { status: 'pending',     label: 'Pending',     icon: '⏳' },
-  { status: 'in-progress', label: 'In Progress', icon: '🔄' },
-  { status: 'overdue',     label: 'Overdue',     icon: '🚨' },
-  { status: 'done',        label: 'Done',        icon: '✅' },
+const STATUS_GROUPS: { status: TaskStatus | 'overdue'; label: string }[] = [
+  { status: 'pending',     label: 'Pending'     },
+  { status: 'in-progress', label: 'In Progress' },
+  { status: 'overdue',     label: 'Overdue'     },
+  { status: 'done',        label: 'Done'        },
 ];
 
 type FilterView = 'list' | 'board';
 
 // ── Sortable row for drag-and-drop ─────────────────────────────────────────
-function SortableTaskRow({ task, onEdit }: { task: Task; onEdit: (t: Task) => void }) {
+function SortableTaskRow({ task, onEdit, canReorder }: { task: Task; onEdit: (t: Task) => void; canReorder: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
   return (
     <div ref={setNodeRef} style={style} className="flex items-start gap-1">
       {/* Drag handle */}
-      <button
-        {...attributes}
-        {...listeners}
-        className="mt-4 p-2 text-gray-300 dark:text-gray-600 hover:text-gray-500 cursor-grab active:cursor-grabbing touch-none shrink-0"
-        aria-label="Drag to reorder"
-        tabIndex={-1}
-      >
-        ⠿
-      </button>
+      {canReorder && (
+        <button
+          {...attributes}
+          {...listeners}
+          className="mt-4 p-2 text-gray-300 dark:text-gray-600 hover:text-gray-500 cursor-grab active:cursor-grabbing touch-none shrink-0"
+          aria-label="Drag to reorder"
+          tabIndex={-1}
+        >
+          ⠿
+        </button>
+      )}
       <div className="flex-1 min-w-0">
         <TaskCard task={task} onEdit={onEdit} />
       </div>
@@ -50,10 +52,11 @@ function SortableTaskRow({ task, onEdit }: { task: Task; onEdit: (t: Task) => vo
 
 // ── Main component ─────────────────────────────────────────────────────────
 export default function TaskBoard() {
-  const { state, dispatch, filteredTasks } = useApp();
+  const { state, dispatch, filteredTasks, currentUser } = useApp();
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [view, setView] = useState<FilterView>('list');
+  const canReorderList = currentUser.role === 'admin' || filteredTasks.every(task => task.assigneeIds.includes(currentUser.id));
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -75,6 +78,7 @@ export default function TaskBoard() {
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
+    if (!canReorderList) return;
     const { active, over } = event;
     if (!over || active.id === over.id) return;
     const allIds = filteredTasks.map(t => t.id);
@@ -93,65 +97,65 @@ export default function TaskBoard() {
       />
 
       {/* Filter bar */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl p-3 shadow-sm border border-gray-100 dark:border-gray-800 space-y-3">
+      <div className="bg-[var(--color-surface)] rounded-2xl p-3 shadow-sm border border-[var(--color-border-light)] dark:border-gray-800 space-y-3">
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           <select
             value={state.filterStatus}
             onChange={e => dispatch({ type: 'SET_FILTER_STATUS', status: e.target.value as TaskStatus | 'overdue' | 'all' })}
-            className="text-xs text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 rounded-xl px-3 py-2 outline-none shrink-0"
+            className="text-xs text-[var(--color-text-secondary)] bg-[var(--color-surface-raised)] rounded-xl px-3 py-2 outline-none shrink-0"
           >
             <option value="all">All Status</option>
-            <option value="pending">⏳ Pending</option>
-            <option value="in-progress">🔄 In Progress</option>
-            <option value="done">✅ Done</option>
-            <option value="overdue">🚨 Overdue</option>
+            <option value="pending">Pending</option>
+            <option value="in-progress">In Progress</option>
+            <option value="done">Done</option>
+            <option value="overdue">Overdue</option>
           </select>
 
           <select
             value={state.filterCategory}
             onChange={e => dispatch({ type: 'SET_FILTER_CATEGORY', category: e.target.value as TaskCategory | 'all' })}
-            className="text-xs text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 rounded-xl px-3 py-2 outline-none shrink-0"
+            className="text-xs text-[var(--color-text-secondary)] bg-[var(--color-surface-raised)] rounded-xl px-3 py-2 outline-none shrink-0"
           >
             <option value="all">All Categories</option>
-            <option value="cleaning">🧹 Cleaning</option>
-            <option value="laundry">👕 Laundry</option>
-            <option value="cooking">🍳 Cooking</option>
-            <option value="maintenance">🔧 Maintenance</option>
-            <option value="shopping">🛒 Shopping</option>
-            <option value="other">📌 Other</option>
+            <option value="cleaning">Cleaning</option>
+            <option value="laundry">Laundry</option>
+            <option value="cooking">Cooking</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="shopping">Shopping</option>
+            <option value="other">Other</option>
           </select>
 
           <select
             value={state.filterPriority}
             onChange={e => dispatch({ type: 'SET_FILTER_PRIORITY', priority: e.target.value as TaskPriority | 'all' })}
-            className="text-xs text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 rounded-xl px-3 py-2 outline-none shrink-0"
+            className="text-xs text-[var(--color-text-secondary)] bg-[var(--color-surface-raised)] rounded-xl px-3 py-2 outline-none shrink-0"
           >
             <option value="all">All Priorities</option>
-            <option value="urgent">🔴 Urgent</option>
-            <option value="high">🟠 High</option>
-            <option value="medium">🟡 Medium</option>
-            <option value="low">⚪ Low</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
           </select>
         </div>
 
         <div className="flex items-center justify-between">
-          <div className="flex bg-gray-100 dark:bg-gray-800 rounded-xl p-0.5">
+          <div className="flex bg-[var(--color-surface-raised)] rounded-xl p-0.5">
             <button
               onClick={() => setView('list')}
-              className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-all ${view === 'list' ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300'}`}
+              className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-all ${view === 'list' ? 'bg-[var(--color-surface)] shadow-sm text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`}
             >
-              ☰ List
+              List
             </button>
             <button
               onClick={() => setView('board')}
-              className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-all ${view === 'board' ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300'}`}
+              className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-all ${view === 'board' ? 'bg-[var(--color-surface)] shadow-sm text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`}
             >
-              ⊞ Board
+              Board
             </button>
           </div>
-          <span className="text-xs text-gray-500 dark:text-gray-300">
+          <span className="text-xs text-[var(--color-text-muted)]">
             {filteredTasks.length} task{filteredTasks.length !== 1 ? 's' : ''}
-            {view === 'list' && filteredTasks.length > 1 && <span className="ml-1 opacity-60">· drag ⠿ to reorder</span>}
+            {view === 'list' && canReorderList && filteredTasks.length > 1 && <span className="ml-1 opacity-60">· drag ⠿ to reorder</span>}
           </span>
         </div>
       </div>
@@ -159,17 +163,22 @@ export default function TaskBoard() {
       {/* List view — sortable */}
       {view === 'list' && (
         filteredTasks.length === 0 ? (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-300">
-            <div className="text-5xl mb-3">🎉</div>
-            <p className="text-base font-semibold text-gray-700 dark:text-gray-100">No tasks for this day</p>
-            <p className="text-sm">Try another date or tap + to add a task.</p>
+          <div className="text-center py-12 text-[var(--color-text-muted)]">
+            <p className="text-base font-semibold text-[var(--color-text)]">No tasks for this day</p>
+            <p className="text-sm mt-1">Try another date or tap + to add a task.</p>
+          </div>
+        ) : !canReorderList ? (
+          <div className="space-y-2">
+            {filteredTasks.map(task => (
+              <TaskCard key={task.id} task={task} onEdit={handleEdit} />
+            ))}
           </div>
         ) : (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={filteredTasks.map(t => t.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-2">
                 {filteredTasks.map(task => (
-                  <SortableTaskRow key={task.id} task={task} onEdit={handleEdit} />
+                  <SortableTaskRow key={task.id} task={task} onEdit={handleEdit} canReorder={canReorderList} />
                 ))}
               </div>
             </SortableContext>
@@ -183,26 +192,26 @@ export default function TaskBoard() {
           {STATUS_GROUPS.map(group => {
             const groupTasks = filteredTasks.filter(t => getEffectiveStatus(t) === group.status);
             return (
-              <div key={group.status} className="bg-white dark:bg-gray-900 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-gray-800">
-                <h3 className="font-bold text-sm mb-3 flex items-center gap-2">
-                  {group.icon} {group.label}
-                  <span className="ml-auto bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs px-2 py-0.5 rounded-full">
+              <div key={group.status} className="bg-[var(--color-surface)] rounded-3xl p-3 shadow-sm border border-[var(--color-border-light)] dark:border-gray-800">
+                <h3 className="font-semibold text-xs mb-3 flex items-center gap-2 uppercase tracking-widest text-[var(--color-text-muted)]">
+                  {group.label}
+                  <span className="ml-auto bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] text-xs px-2 py-0.5 rounded-full font-semibold">
                     {groupTasks.length}
                   </span>
                 </h3>
                 <div className="space-y-2">
                   {groupTasks.length === 0 ? (
-                    <p className="text-xs text-gray-400 text-center py-4">Nothing here 🏖️</p>
+                    <p className="text-xs text-[var(--color-text-muted)] text-center py-4">Nothing here</p>
                   ) : (
                     groupTasks.map(task => (
                       <button
                         key={task.id}
                         onClick={() => handleEdit(task)}
-                        className="w-full text-left bg-gray-50 dark:bg-gray-800 rounded-2xl p-3 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors"
+                        className="w-full text-left bg-[var(--color-surface-raised)] rounded-2xl p-3 hover:bg-[var(--color-primary-lighter)] transition-colors text-[var(--color-text)]"
                       >
                         <p className="text-sm font-medium truncate">{task.title}</p>
                         {task.dueDate && (
-                          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+                          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                             📅 {new Date(task.dueDate + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                           </p>
                         )}

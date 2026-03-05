@@ -18,10 +18,10 @@ function AppShell() {
 
   if (!state.apiReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-gray-950">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] dark:bg-gray-950">
         <div className="text-center">
-          <div className="text-6xl animate-pulse mb-4">🏠</div>
-          <p className="text-gray-500 dark:text-gray-400 font-medium">Loading…</p>
+          <div className="w-8 h-8 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-[var(--color-text-muted)] font-medium">Loading&hellip;</p>
         </div>
       </div>
     );

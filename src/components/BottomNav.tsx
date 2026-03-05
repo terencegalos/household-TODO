@@ -3,44 +3,51 @@
 import { useApp } from '@/contexts/AppContext';
 import { AppView } from '@/types';
 
-const NAV_ITEMS: { view: AppView; icon: string; label: string }[] = [
-  { view: 'dashboard', icon: '🏠', label: 'Home' },
-  { view: 'tasks',     icon: '✅', label: 'My Tasks' },
-  { view: 'schedule',  icon: '📅', label: 'Calendar' },
-  { view: 'notes',     icon: '📝', label: 'Notes' },
-  { view: 'activity',  icon: '💬', label: 'Updates' },
+const NAV_ITEMS: { view: AppView; label: string }[] = [
+  { view: 'dashboard', label: 'Home'     },
+  { view: 'tasks',     label: 'Tasks'    },
+  { view: 'schedule',  label: 'Calendar' },
+  { view: 'notes',     label: 'Notes'    },
+  { view: 'activity',  label: 'Updates'  },
 ];
 
 export default function BottomNav() {
-  const { state, dispatch } = useApp();
+  const { state, dispatch, unreadActivityCount } = useApp();
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 glass bg-white/95 dark:bg-gray-900/95 border-t border-[var(--color-border)] flex justify-around items-center h-20 px-1 shadow-[var(--shadow-lg)]"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-surface)] dark:bg-gray-900 border-t border-[var(--color-border)] flex justify-around items-center h-16 px-1"
       role="navigation"
       aria-label="Main navigation"
     >
       {NAV_ITEMS.map(item => {
         const active = state.view === item.view;
+        const showBadge = item.view === 'activity' && unreadActivityCount > 0;
         return (
           <button
             key={item.view}
             onClick={() => dispatch({ type: 'SET_VIEW', view: item.view })}
-            aria-label={item.label}
+            aria-label={item.label + (showBadge ? ` (${unreadActivityCount} unread)` : '')}
             aria-current={active ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center gap-1 flex-1 py-2 rounded-2xl mx-0.5 relative transition-all ${
+            className={`flex flex-col items-center justify-center flex-1 py-2 gap-0.5 relative transition-colors ${
               active
-                ? 'bg-[var(--color-primary-lighter)] text-[var(--color-primary)]'
-                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-gray-100 dark:hover:bg-gray-800'
+                ? 'text-[var(--color-primary)]'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
             }`}
           >
-            {/* Active indicator dot */}
             {active && (
-              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-[var(--color-primary)] fade-in" aria-hidden="true" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
             )}
-            <span className="text-2xl leading-none" aria-hidden="true">{item.icon}</span>
-            <span className={`text-xs font-semibold leading-none ${active ? 'text-[var(--color-primary)]' : ''}`}>
+            <span className={`text-xs font-semibold leading-none tracking-wide relative inline-flex items-center gap-1 ${active ? 'text-[var(--color-primary)]' : ''}`}>
               {item.label}
+              {showBadge && (
+                <span
+                  className="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold leading-none"
+                  aria-hidden="true"
+                >
+                  {unreadActivityCount > 9 ? '9+' : unreadActivityCount}
+                </span>
+              )}
             </span>
           </button>
         );

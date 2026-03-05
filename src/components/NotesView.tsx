@@ -53,7 +53,7 @@ export default function NotesView() {
           placeholder="Search your notes…"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full bg-[var(--color-surface)] border border-[var(--color-border-light)] dark:border-gray-800 rounded-2xl pl-10 pr-4 py-3 text-base outline-none shadow-[var(--shadow-xs)]"
+          className="w-full bg-[var(--color-surface)] border border-[var(--color-border-light)] dark:border-gray-800 rounded-2xl pl-10 pr-4 py-3 text-base text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none shadow-[var(--shadow-xs)]"
           aria-label="Search notes"
         />
       </div>
@@ -68,7 +68,7 @@ export default function NotesView() {
             placeholder="Give your note a title…"
             value={newTitle}
             onChange={e => setNewTitle(e.target.value)}
-            className="w-full bg-gray-50 dark:bg-gray-800 rounded-xl px-4 py-3 text-base outline-none font-semibold"
+            className="w-full bg-[var(--color-surface-raised)] rounded-xl px-4 py-3 text-base text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none font-semibold"
             autoFocus
           />
           <label htmlFor="new-note-content" className="sr-only">Note content</label>
@@ -78,13 +78,13 @@ export default function NotesView() {
             value={newContent}
             onChange={e => setNewContent(e.target.value)}
             rows={7}
-            className="w-full bg-gray-50 dark:bg-gray-800 rounded-xl px-4 py-3 text-base outline-none resize-none"
+            className="w-full bg-[var(--color-surface-raised)] rounded-xl px-4 py-3 text-base text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none resize-none"
           />
           <div className="flex gap-2">
             <button onClick={handleSaveNew} disabled={!newTitle.trim()} className="flex-1 bg-amber-500 disabled:opacity-40 text-white py-3.5 rounded-xl font-bold text-base hover:bg-amber-600 active:scale-[0.98] transition-all">
               💾 Save Note
             </button>
-            <button onClick={() => setShowNew(false)} className="px-5 py-3.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-[var(--color-text-muted)] font-semibold hover:bg-gray-200 dark:hover:bg-gray-700">
+            <button onClick={() => setShowNew(false)} className="px-5 py-3.5 rounded-xl bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] font-semibold hover:bg-[var(--color-primary-lighter)]">
               Cancel
             </button>
           </div>
@@ -125,7 +125,7 @@ export default function NotesView() {
                       type="text"
                       value={editing.title}
                       onChange={e => setEditing({ ...editing, title: e.target.value })}
-                      className="w-full bg-gray-50 dark:bg-gray-800 rounded-xl px-3 py-2 text-sm font-semibold outline-none"
+                      className="w-full bg-[var(--color-surface-raised)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] font-semibold outline-none"
                     />
                     <label htmlFor={`edit-content-${note.id}`} className="sr-only">Note content</label>
                     <textarea
@@ -133,13 +133,13 @@ export default function NotesView() {
                       value={editing.content}
                       onChange={e => setEditing({ ...editing, content: e.target.value })}
                       rows={5}
-                      className="w-full bg-gray-50 dark:bg-gray-800 rounded-xl px-3 py-2 text-sm outline-none resize-none"
+                      className="w-full bg-[var(--color-surface-raised)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none resize-none"
                     />
                     <div className="flex gap-2">
                       <button onClick={handleSaveEdit} className="flex-1 bg-amber-500 text-white py-2 rounded-xl text-sm font-semibold hover:bg-amber-600">
                         💾 Save
                       </button>
-                      <button onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-[var(--color-text-muted)] text-sm">
+                      <button onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] text-sm hover:bg-[var(--color-primary-lighter)]">
                         Cancel
                       </button>
                     </div>

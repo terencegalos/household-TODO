@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getDb } from '@/lib/db';
 import { isAdmin } from '@/lib/auth';
+import { getSessionUserId } from '@/lib/session';
 import type { Task, TaskCategory, TaskPriority, TaskStatus, RecurringType } from '@/types';
 
 const validStatuses = new Set<TaskStatus>(['pending', 'in-progress', 'done', 'overdue']);
@@ -37,8 +38,9 @@ function normalizeTask(input: Partial<Task>, index: number): Task {
 /** POST /api/tasks/import — admin-only import/upsert from JSON payload */
 export async function POST(req: Request) {
   try {
-    const { actorId, payload } = await req.json() as { actorId?: string; payload?: unknown };
-    if (!actorId || !isAdmin(actorId)) {
+    const { payload } = await req.json() as { payload?: unknown };
+    const sessionUserId = await getSessionUserId();
+    if (!sessionUserId || !isAdmin(sessionUserId)) {
       return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
     }
 

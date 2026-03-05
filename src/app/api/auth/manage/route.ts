@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getDb, rowToUser, hashPin } from '@/lib/db';
 import { isAdmin } from '@/lib/auth';
+import { getSessionUserId } from '@/lib/session';
 import type { UserRole } from '@/types';
 
 interface UserInput {
@@ -24,8 +25,9 @@ function normalizeRole(role: string): UserRole {
 /** POST /api/auth/manage — create user (admin only) */
 export async function POST(req: Request) {
   try {
-    const { actorId, user } = await req.json() as { actorId?: string; user?: UserInput };
-    if (!actorId || !isAdmin(actorId)) return unauthorized();
+    const { user } = await req.json() as { user?: UserInput };
+    const sessionUserId = await getSessionUserId();
+    if (!sessionUserId || !isAdmin(sessionUserId)) return unauthorized();
     if (!user?.name?.trim()) return NextResponse.json({ error: 'Name is required' }, { status: 400 });
 
     const db = getDb();
@@ -50,12 +52,12 @@ export async function POST(req: Request) {
 /** PATCH /api/auth/manage — update user (admin only) */
 export async function PATCH(req: Request) {
   try {
-    const { actorId, userId, updates } = await req.json() as {
-      actorId?: string;
+    const { userId, updates } = await req.json() as {
       userId?: string;
       updates?: Partial<UserInput> & { pin?: string | null };
     };
-    if (!actorId || !isAdmin(actorId)) return unauthorized();
+    const sessionUserId = await getSessionUserId();
+    if (!sessionUserId || !isAdmin(sessionUserId)) return unauthorized();
     if (!userId || !updates) return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
 
     const db = getDb();
@@ -99,10 +101,11 @@ export async function PATCH(req: Request) {
 /** DELETE /api/auth/manage — delete user (admin only) */
 export async function DELETE(req: Request) {
   try {
-    const { actorId, userId } = await req.json() as { actorId?: string; userId?: string };
-    if (!actorId || !isAdmin(actorId)) return unauthorized();
+    const { userId } = await req.json() as { userId?: string };
+    const sessionUserId = await getSessionUserId();
+    if (!sessionUserId || !isAdmin(sessionUserId)) return unauthorized();
     if (!userId) return NextResponse.json({ error: 'User id required' }, { status: 400 });
-    if (actorId === userId) return NextResponse.json({ error: 'You cannot delete your own account' }, { status: 400 });
+    if (sessionUserId === userId) return NextResponse.json({ error: 'You cannot delete your own account' }, { status: 400 });
 
     const db = getDb();
     const existing = db.prepare('SELECT role FROM users WHERE id = ?').get(userId) as { role?: string } | undefined;
@@ -114,7 +117,7 @@ export async function DELETE(req: Request) {
     }
 
     const tx = db.transaction(() => {
-      db.prepare('UPDATE tasks SET created_by = ? WHERE created_by = ?').run(actorId, userId);
+      db.prepare('UPDATE tasks SET created_by = ? WHERE created_by = ?').run(sessionUserId, userId);
       const taskRows = db.prepare('SELECT id, assignee_ids FROM tasks').all() as { id: string; assignee_ids: string }[];
       const updateAssignees = db.prepare('UPDATE tasks SET assignee_ids = ? WHERE id = ?');
       for (const row of taskRows) {

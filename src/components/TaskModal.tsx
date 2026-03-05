@@ -104,7 +104,7 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
               value={form.title}
               onChange={e => set('title', e.target.value)}
               placeholder="e.g. Vacuum the living room"
-              className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-[var(--color-border)] rounded-xl px-4 py-3 text-base outline-none font-medium"
+              className="w-full bg-[var(--color-surface-raised)] border-2 border-[var(--color-border)] rounded-xl px-4 py-3 text-base text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none font-medium"
               autoFocus
             />
             <p className="text-xs text-[var(--color-text-muted)] mt-1" id="task-title-hint">Describe what needs to be done in a few words</p>
@@ -118,34 +118,34 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
               type="date"
               value={form.dueDate}
               onChange={e => set('dueDate', e.target.value)}
-              className="w-full bg-gray-50 dark:bg-gray-800 border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm outline-none"
+              className="w-full bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm text-[var(--color-text)] outline-none"
             />
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => set('dueDate', today)}
-                className="px-2.5 py-1 text-xs rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-indigo-950"
+                className="px-2.5 py-1 text-xs rounded-lg bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-lighter)]"
               >
                 Today
               </button>
               <button
                 type="button"
                 onClick={() => set('dueDate', shiftDate(today, 1))}
-                className="px-2.5 py-1 text-xs rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-indigo-950"
+                className="px-2.5 py-1 text-xs rounded-lg bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-lighter)]"
               >
                 Tomorrow
               </button>
               <button
                 type="button"
                 onClick={() => set('dueDate', shiftDate(today, 7))}
-                className="px-2.5 py-1 text-xs rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-indigo-950"
+                className="px-2.5 py-1 text-xs rounded-lg bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-lighter)]"
               >
                 +7 days
               </button>
               <button
                 type="button"
                 onClick={() => set('dueDate', '')}
-                className="px-2.5 py-1 text-xs rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-red-50 dark:hover:bg-red-950"
+                className="px-2.5 py-1 text-xs rounded-lg bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] hover:bg-red-50 dark:hover:bg-red-950"
               >
                 Clear
               </button>
@@ -154,8 +154,8 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
 
           {/* Recurring */}
           <div>
-            <label className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-0.5 block">Repeat this task?</label>
-            <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">The task will be added again automatically</p>
+            <label className="text-sm font-bold text-[var(--color-text-secondary)] mb-0.5 block">Repeat this task?</label>
+            <p className="text-xs text-[var(--color-text-muted)] mb-2">The task will be added again automatically</p>
             <div className="flex gap-2">
               {(['none', 'daily', 'weekly', 'monthly'] as RecurringType[]).map(r => (
                 <button
@@ -163,7 +163,7 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
                   type="button"
                   onClick={() => set('recurring', r)}
                   className={`flex-1 text-xs py-2 rounded-xl font-semibold transition-all ${
-                    form.recurring === r ? 'bg-indigo-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-indigo-50 dark:hover:bg-indigo-950'
+                    form.recurring === r ? 'bg-indigo-500 text-white' : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] hover:bg-[var(--color-primary-lighter)]'
                   }`}
                 >
                   {r === 'none' ? '—' : r.charAt(0).toUpperCase() + r.slice(1)}
@@ -172,11 +172,11 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
             </div>
             {form.recurring === 'weekly' && (
               <div className="mt-3">
-                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1 block">Repeat on which day?</label>
+                <label className="text-sm font-bold text-[var(--color-text-secondary)] mb-1 block">Repeat on which day?</label>
                 <select
                   value={form.recurringDay ?? ''}
                   onChange={e => set('recurringDay', e.target.value ? parseInt(e.target.value) : undefined)}
-                  className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="w-full p-3 border border-[var(--color-border)] rounded-xl bg-[var(--color-surface-raised)] text-[var(--color-text)] focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 >
                   <option value="">Select a day</option>
                   <option value={1}>Monday</option>
@@ -191,18 +191,18 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
             )}
           </div>
 
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-3 bg-gray-50/70 dark:bg-gray-800/40">
+          <div className="rounded-2xl border border-[var(--color-border)] p-3 bg-[var(--color-surface-raised)]/70">
             <button
               type="button"
               onClick={() => setShowAdvanced(v => !v)}
-              className="w-full flex items-center justify-between text-sm font-semibold text-gray-700 dark:text-gray-200"
+              className="w-full flex items-center justify-between text-sm font-semibold text-[var(--color-text-secondary)]"
               aria-expanded={showAdvanced}
             >
               <span>More options</span>
               <span>{showAdvanced ? '▴' : '▾'}</span>
             </button>
             {!showAdvanced && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Category, priority, assignees, tags, notes, and time estimate</p>
+              <p className="text-xs text-[var(--color-text-muted)] mt-1">Category, priority, assignees, tags, notes, and time estimate</p>
             )}
           </div>
 
@@ -210,24 +210,24 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
             <>
               {/* Description */}
               <div>
-                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1 block">Details <span className="text-gray-400 font-normal">(optional)</span></label>
+                <label className="text-sm font-bold text-[var(--color-text-secondary)] mb-1 block">Details <span className="text-[var(--color-text-muted)] font-normal">(optional)</span></label>
                 <textarea
                   value={form.description}
                   onChange={e => set('description', e.target.value)}
                   rows={3}
                   placeholder="Add any extra instructions or details here…"
-                  className="w-full bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+                  className="w-full bg-[var(--color-surface-raised)] border-2 border-[var(--color-border)] rounded-xl px-4 py-3 text-base text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
                 />
               </div>
 
               {/* Category & Priority */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1 block">Room / Type</label>
+                  <label className="text-sm font-bold text-[var(--color-text-secondary)] mb-1 block">Room / Type</label>
                   <select
                     value={form.category}
                     onChange={e => set('category', e.target.value as TaskCategory)}
-                    className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="w-full bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm text-[var(--color-text)] outline-none focus:ring-2 focus:ring-indigo-400"
                   >
                     <option value="cleaning">🧹 Cleaning</option>
                     <option value="laundry">👕 Laundry</option>
@@ -238,11 +238,11 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1 block">How urgent?</label>
+                  <label className="text-sm font-bold text-[var(--color-text-secondary)] mb-1 block">How urgent?</label>
                   <select
                     value={form.priority}
                     onChange={e => set('priority', e.target.value as TaskPriority)}
-                    className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="w-full bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm text-[var(--color-text)] outline-none focus:ring-2 focus:ring-indigo-400"
                   >
                     <option value="urgent">🔴 Urgent</option>
                     <option value="high">🟠 High</option>
@@ -254,21 +254,21 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
 
               {/* Time estimate */}
               <div>
-                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1 block">Time needed (min)</label>
+                <label className="text-sm font-bold text-[var(--color-text-secondary)] mb-1 block">Time needed (min)</label>
                 <input
                   type="number"
                   min={1}
                   value={form.timeEstimate ?? ''}
                   onChange={e => set('timeEstimate', e.target.value ? Number(e.target.value) : undefined)}
                   placeholder="e.g. 60"
-                  className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none focus:ring-2 focus:ring-indigo-400"
                 />
               </div>
 
               {/* Assign users */}
               <div>
                 <div className="flex items-center justify-between mb-0.5">
-                  <label className="text-sm font-bold text-gray-700 dark:text-gray-300 block">Who should do this?</label>
+                  <label className="text-sm font-bold text-[var(--color-text-secondary)] block">Who should do this?</label>
                   <button
                     type="button"
                     onClick={() => set('assigneeIds', [])}
@@ -277,7 +277,7 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
                     Clear all
                   </button>
                 </div>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">Tap a person to assign them to this task</p>
+                <p className="text-xs text-[var(--color-text-muted)] mb-2">Tap a person to assign them to this task</p>
                 <div className="flex flex-wrap gap-2">
                   {state.users.map(user => {
                     const selected = form.assigneeIds.includes(user.id);
@@ -287,7 +287,7 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
                         type="button"
                         onClick={() => toggleAssignee(user.id)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
-                          selected ? 'bg-indigo-500 text-white shadow-md' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-indigo-950'
+                          selected ? 'bg-indigo-500 text-white shadow-md' : 'bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary-lighter)]'
                         }`}
                       >
                         <span>{user.avatar}</span> {user.name.split(' ')[0]}
@@ -295,12 +295,12 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
                     );
                   })}
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">Tip: use this section to quickly reassign tasks to a different person.</p>
+                <p className="text-xs text-[var(--color-text-muted)] mt-2">Tip: use this section to quickly reassign tasks to a different person.</p>
               </div>
 
               {/* Tags */}
               <div>
-                <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1 block">Tags</label>
+                <label className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wide mb-1 block">Tags</label>
                 <div className="flex gap-2 mb-2 flex-wrap">
                   {form.tags.map(tag => (
                     <span key={tag} className="flex items-center gap-1 text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 px-2 py-1 rounded-full font-medium">
@@ -316,21 +316,21 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
                     onChange={e => setTagInput(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
                     placeholder="Add tag and press Enter"
-                    className="flex-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="flex-1 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none focus:ring-2 focus:ring-indigo-400"
                   />
-                  <button type="button" onClick={addTag} className="bg-gray-200 dark:bg-gray-700 px-3 py-2 rounded-xl text-sm hover:bg-indigo-100 dark:hover:bg-indigo-900">+</button>
+                  <button type="button" onClick={addTag} className="bg-[var(--color-border-light)] text-[var(--color-text-secondary)] px-3 py-2 rounded-xl text-sm hover:bg-indigo-100 dark:hover:bg-indigo-900">+</button>
                 </div>
               </div>
 
               {/* Notes */}
               <div>
-                <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1 block">Notes</label>
+                <label className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wide mb-1 block">Notes</label>
                 <textarea
                   value={form.notes}
                   onChange={e => set('notes', e.target.value)}
                   rows={2}
                   placeholder="Any extra notes…"
-                  className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+                  className="w-full bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-4 py-3 text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
                 />
               </div>
             </>
@@ -347,7 +347,7 @@ export default function TaskModal({ task, onClose }: TaskModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="w-full text-[var(--color-text-muted)] py-3 rounded-2xl font-semibold text-base hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="w-full text-[var(--color-text-muted)] py-3 rounded-2xl font-semibold text-base hover:bg-[var(--color-surface-raised)] transition-colors"
             >
               Cancel
             </button>

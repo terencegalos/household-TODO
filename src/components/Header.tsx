@@ -5,31 +5,28 @@ import { useApp } from '@/contexts/AppContext';
 import AdminAccountsModal from './AdminAccountsModal';
 
 const VIEW_TITLES: Record<string, { title: string; subtitle: string }> = {
-  dashboard: { title: '🏠 Home',           subtitle: 'Your household at a glance' },
-  tasks:     { title: '✅ My Tasks',        subtitle: 'View and manage all tasks'  },
-  schedule:  { title: '📅 Calendar',        subtitle: 'See tasks by date'          },
-  notes:     { title: '📝 Notes',           subtitle: 'Your reminders and thoughts'},
-  activity:  { title: '💬 Recent Updates',  subtitle: "What's been happening"    },
+  dashboard: { title: 'Home',           subtitle: 'Your household at a glance' },
+  tasks:     { title: 'My Tasks',        subtitle: 'View and manage all tasks'  },
+  schedule:  { title: 'Calendar',        subtitle: 'See tasks by date'          },
+  notes:     { title: 'Notes',           subtitle: 'Your reminders and thoughts'},
+  activity:  { title: 'Recent Updates',  subtitle: "What's been happening"    },
 };
 
 export default function Header() {
   const { state, dispatch, currentUser, logout, refreshData } = useApp();
   const meta = VIEW_TITLES[state.view] ?? VIEW_TITLES.dashboard;
   const [showMenu, setShowMenu] = useState(false);
-  const [showUserPicker, setShowUserPicker] = useState(false);
   const [showAccounts, setShowAccounts] = useState(false);
   const [menuMessage, setMenuMessage] = useState('');
   const [importing, setImporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const userPickerRef = useRef<HTMLDivElement>(null);
   const isAdmin = currentUser.role === 'admin';
 
   // Close dropdowns on Escape key
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       setShowMenu(false);
-      setShowUserPicker(false);
     }
   }, []);
 
@@ -55,7 +52,7 @@ export default function Header() {
       const res = await fetch('/api/tasks/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ actorId: currentUser.id, payload }),
+        body: JSON.stringify({ payload }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -91,16 +88,27 @@ export default function Header() {
           {/* Dark/light mode toggle */}
           <button
             onClick={() => dispatch({ type: 'TOGGLE_DARK' })}
-            className="touch-xs p-2.5 rounded-xl text-[var(--color-text-muted)] hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--color-text)] text-xl"
+            className="touch-xs p-2 rounded-xl text-[var(--color-text-muted)] hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--color-text)]"
             aria-label={state.darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {state.darkMode ? '☀️' : '🌙'}
+            {state.darkMode ? (
+              // Sun icon
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2"/>
+                <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            ) : (
+              // Moon icon
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            )}
           </button>
 
           {/* ⋮ menu: export + logout */}
           <div className="relative" ref={menuRef}>
             <button
-              onClick={() => { setShowMenu(m => !m); setShowUserPicker(false); }}
+              onClick={() => setShowMenu(m => !m)}
               className="touch-xs p-2.5 rounded-xl text-[var(--color-text-muted)] hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--color-text)] text-xl font-bold leading-none"
               aria-label="More options"
               aria-haspopup="true"
@@ -117,37 +125,37 @@ export default function Header() {
                   aria-label="Options menu"
                 >
                   <p className="text-xs text-[var(--color-text-muted)] px-3 py-1.5 font-semibold uppercase tracking-wide" role="presentation">Data tools</p>
-                  <button role="menuitem" onClick={() => handleExport('json')} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]">
-                    <span className="text-lg" aria-hidden="true">📦</span> Export as JSON
+                  <button role="menuitem" onClick={() => handleExport('json')} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-[var(--color-primary-lighter)] dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]">
+                    Export as JSON
                   </button>
-                  <button role="menuitem" onClick={() => handleExport('csv')} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]">
-                    <span className="text-lg" aria-hidden="true">📊</span> Export as CSV
+                  <button role="menuitem" onClick={() => handleExport('csv')} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-[var(--color-primary-lighter)] dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]">
+                    Export as CSV
                   </button>
                   {isAdmin && (
                     <button
                       role="menuitem"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-[var(--color-primary-lighter)] dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]"
                     >
-                      <span className="text-lg" aria-hidden="true">📥</span> Import tasks (JSON)
+                      Import tasks (JSON)
                     </button>
                   )}
                   {isAdmin && (
                     <button
                       role="menuitem"
                       onClick={() => { setShowMenu(false); setShowAccounts(true); }}
-                      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-[var(--color-primary-lighter)] dark:hover:bg-indigo-950 text-[var(--color-text-secondary)]"
                     >
-                      <span className="text-lg" aria-hidden="true">👥</span> Manage accounts
+                      Manage accounts
                     </button>
                   )}
                   <div className="border-t border-[var(--color-border)] my-1" role="separator" />
                   <button
                     role="menuitem"
                     onClick={() => { setShowMenu(false); logout(); }}
-                    className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm hover:bg-red-50 dark:hover:bg-red-950 text-[var(--color-danger)]"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-red-50 dark:hover:bg-red-950 text-[var(--color-danger)]"
                   >
-                    <span className="text-lg" aria-hidden="true">🚪</span> Sign out
+                    Sign out
                   </button>
                 </div>
               </>
@@ -164,54 +172,15 @@ export default function Header() {
             tabIndex={-1}
           />
 
-          {/* Who am I — user picker (click-based, not hover) */}
-          <div className="relative" ref={userPickerRef}>
-            <button
-              onClick={() => { setShowUserPicker(p => !p); setShowMenu(false); }}
-              className="flex items-center gap-2 bg-[var(--color-primary-lighter)] border border-indigo-200 dark:border-indigo-800 px-3 py-2 rounded-full text-sm font-semibold text-[var(--color-primary)] hover:bg-indigo-100 dark:hover:bg-indigo-900"
-              aria-label={`Current user: ${currentUser.name}. Click to switch users.`}
-              aria-haspopup="listbox"
-              aria-expanded={showUserPicker}
-            >
-              <span className="text-lg" aria-hidden="true">{currentUser.avatar}</span>
-              <span className="max-w-24 truncate">{currentUser.name.split(' ')[0]}</span>
-              <svg aria-hidden="true" className={`w-3 h-3 transition-transform ${showUserPicker ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 12 12"><path d="M3 5l3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </button>
-            {/* Dropdown — click to open (works on mobile) */}
-            {showUserPicker && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowUserPicker(false)} aria-hidden="true" />
-                <div
-                  className="scale-in absolute right-0 top-full mt-2 bg-[var(--color-surface)] rounded-2xl shadow-[var(--shadow-xl)] border border-[var(--color-border)] p-2 min-w-52 z-50"
-                  role="listbox"
-                  aria-label="Select user"
-                >
-                  <p className="text-xs text-[var(--color-text-muted)] px-3 py-1.5 font-semibold uppercase tracking-wide" role="presentation">Who is using the app?</p>
-                  {state.users.map(user => (
-                    <button
-                      key={user.id}
-                      role="option"
-                      aria-selected={user.id === state.currentUserId}
-                      onClick={() => { dispatch({ type: 'SET_CURRENT_USER', userId: user.id }); setShowUserPicker(false); }}
-                      className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors ${
-                        user.id === state.currentUserId
-                          ? 'bg-indigo-50 dark:bg-indigo-950 text-[var(--color-primary)] font-semibold'
-                          : 'text-[var(--color-text-secondary)]'
-                      }`}
-                    >
-                      <span className="text-xl" aria-hidden="true">{user.avatar}</span>
-                      <div className="flex-1 text-left">
-                        <div className="font-medium">{user.name}</div>
-                        <div className="text-xs text-[var(--color-text-muted)] capitalize">{user.role}</div>
-                      </div>
-                      {user.id === state.currentUserId && (
-                        <svg aria-hidden="true" className="w-5 h-5 text-[var(--color-primary)]" fill="none" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
+          {/* Signed-in user badge */}
+          <div
+            className="flex items-center gap-2 bg-[var(--color-primary-lighter)] dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 px-3 py-1.5 rounded-full"
+            aria-label={`Signed in as ${currentUser.name}`}
+          >
+            <span className="w-5 h-5 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-[10px] font-bold text-white shrink-0" aria-hidden="true">
+              {currentUser.name[0].toUpperCase()}
+            </span>
+            <span className="text-xs font-semibold text-[var(--color-primary)] max-w-20 truncate">{currentUser.name.split(' ')[0]}</span>
           </div>
         </div>
       </div>

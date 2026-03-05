@@ -82,7 +82,7 @@ export default function AdminAccountsModal({ open, onClose }: Props) {
     const res = await fetch('/api/auth/manage', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ actorId: currentUser.id, userId, updates }),
+      body: JSON.stringify({ userId, updates }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
@@ -101,7 +101,7 @@ export default function AdminAccountsModal({ open, onClose }: Props) {
     const res = await fetch('/api/auth/manage', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ actorId: currentUser.id, userId }),
+      body: JSON.stringify({ userId }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
@@ -124,7 +124,6 @@ export default function AdminAccountsModal({ open, onClose }: Props) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        actorId: currentUser.id,
         user: {
           name: newUser.name.trim(),
           role: newUser.role,
