@@ -83,6 +83,7 @@ function initSchema(db: Database.Database) {
     );
   `);
 
+  migrateUsersIfStale(db);
   seedIfEmpty(db);
 }
 
@@ -91,89 +92,48 @@ export function hashPin(pin: string): string {
   return crypto.createHash('sha256').update(pin).digest('hex');
 }
 
-// ── Seed data ───────────────────────────────────────────────────────────────
+// ── Production users ─────────────────────────────────────────────────────────
+// PIN hashes are SHA-256. Update here to change credentials.
+const PRODUCTION_USERS = [
+  { id: 'u1',          name: 'Mic',    role: 'admin',       avatar: '👑', color: 'violet',  pin_hash: '2926a2731f4b312c08982cacf8061eb14bf65c1a87cc5d70e864e079c6220731' },
+  { id: 'u4',          name: 'Lang',   role: 'family',      avatar: '🏠', color: 'rose',    pin_hash: '888df25ae35772424a560c7152a1de794440e0ea5cfee62828333a456a506e05' },
+  { id: 'u_41cad978',  name: 'Romana', role: 'housekeeper', avatar: '👤', color: 'slate',   pin_hash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4' },
+] as const;
+
+// ── Auto-migration: replace stale demo users with real users ─────────────────
+function migrateUsersIfStale(db: Database.Database) {
+  const staleAdmin = db.prepare("SELECT id FROM users WHERE id = 'u1' AND name = 'Alex (Admin)'").get();
+  if (!staleAdmin) return;
+
+  console.log('[db] Stale demo users detected — migrating to production users...');
+  db.exec(`
+    DELETE FROM activity;
+    DELETE FROM comments;
+    DELETE FROM notes;
+    DELETE FROM tasks;
+    DELETE FROM users;
+  `);
+
+  const insertUser = db.prepare(
+    'INSERT INTO users (id,name,role,avatar,color,pin_hash) VALUES (?,?,?,?,?,?)'
+  );
+  for (const u of PRODUCTION_USERS) {
+    insertUser.run(u.id, u.name, u.role, u.avatar, u.color, u.pin_hash);
+  }
+  console.log('[db] Migration complete. Tasks cleared — please re-import from backup.');
+}
+
+// ── Seed data (fresh installs only) ─────────────────────────────────────────
 function seedIfEmpty(db: Database.Database) {
   const has = db.prepare('SELECT COUNT(*) as n FROM users').get() as { n: number };
   if (has.n > 0) return;
 
-  const now = new Date().toISOString();
-  const yesterday = new Date(Date.now() - 86400000).toISOString();
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-  const today = new Date().toISOString().split('T')[0];
-
-  // Users — admin has PIN "1234"
   const insertUser = db.prepare(
     'INSERT INTO users (id,name,role,avatar,color,pin_hash) VALUES (?,?,?,?,?,?)'
   );
-  insertUser.run('u1', 'Alex (Admin)',  'admin',       '👑', 'violet',  hashPin('1234'));
-  insertUser.run('u2', 'Maria',         'housekeeper', '🧹', 'emerald', null);
-  insertUser.run('u3', 'Sam',           'housekeeper', '🌟', 'sky',     null);
-  insertUser.run('u4', 'Jordan',        'family',      '🏠', 'rose',    null);
-
-  // Tasks
-  const insertTask = db.prepare(`
-    INSERT INTO tasks
-      (id,title,description,category,status,priority,assignee_ids,due_date,
-       time_estimate,recurring,notes,tags,created_by,created_at,updated_at,
-       completed_at,reactions,comment_count,sort_order)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-  `);
-
-  insertTask.run(
-    't1','Deep clean kitchen','Scrub surfaces, clean oven, mop floor',
-    'cleaning','in-progress','high','["u2"]',today,
-    90,'weekly','','["kitchen"]','u1',now,now,
-    null,'[{"emoji":"👍","label":"Like","userIds":["u3","u4"]}]',2,0
-  );
-  insertTask.run(
-    't2','Do laundry – bedrooms','Wash, dry and fold all bedroom items',
-    'laundry','pending','medium','["u2","u3"]',tomorrow,
-    60,'weekly','','["laundry","bedrooms"]','u1',now,now,
-    null,'[]',0,1
-  );
-  insertTask.run(
-    't3','Fix leaky faucet – bathroom','Check and replace washer',
-    'maintenance','pending','urgent','["u3"]',today,
-    45,'none',"Might need plumber if washer change doesn't help",'["urgent","plumbing"]',
-    'u4',yesterday,now,null,'[{"emoji":"🔥","label":"Hot","userIds":["u1"]}]',1,2
-  );
-  insertTask.run(
-    't4','Cook Sunday dinner','Roast chicken with vegetables',
-    'cooking','done','medium','["u2"]',new Date(Date.now() - 86400000).toISOString().split('T')[0],
-    120,'weekly','','["cooking","dinner"]','u4',
-    new Date(Date.now() - 172800000).toISOString(),
-    new Date(Date.now() - 86400000).toISOString(),
-    new Date(Date.now() - 86400000).toISOString(),
-    '[{"emoji":"❤️","label":"Love","userIds":["u1","u4"]},{"emoji":"👍","label":"Like","userIds":["u3"]}]',
-    3,3
-  );
-
-  // Comments
-  const insertComment = db.prepare(
-    'INSERT INTO comments (id,task_id,user_id,text,created_at,reactions) VALUES (?,?,?,?,?,?)'
-  );
-  insertComment.run('c1','t1','u1','Great progress! Don\'t forget the stovetop 👌',new Date(Date.now()-3600000).toISOString(),'[]');
-  insertComment.run('c2','t1','u2','Almost done, just finishing the oven now 🧽',new Date(Date.now()-1800000).toISOString(),'[{"emoji":"👍","label":"Like","userIds":["u1"]}]');
-  insertComment.run('c3','t3','u3','Will check tomorrow morning',new Date(Date.now()-7200000).toISOString(),'[]');
-  insertComment.run('c4','t4','u4','Delicious! Best roast yet 😍🍗',new Date(Date.now()-86400000).toISOString(),'[{"emoji":"❤️","label":"Love","userIds":["u2","u1"]}]');
-  insertComment.run('c5','t4','u2','Thank you! 😊',new Date(Date.now()-85400000).toISOString(),'[]');
-  insertComment.run('c6','t4','u1','We really enjoyed it, Maria!',new Date(Date.now()-84000000).toISOString(),'[]');
-
-  // Notes
-  const insertNote = db.prepare(
-    'INSERT INTO notes (id,task_id,user_id,title,content,created_at,updated_at) VALUES (?,?,?,?,?,?,?)'
-  );
-  insertNote.run('n1',null,'u1','Cleaning supplies to restock','Dishwasher tablets, mop heads, sponges, bleach spray',new Date(Date.now()-604800000).toISOString(),new Date(Date.now()-604800000).toISOString());
-  insertNote.run('n2','t1','u2','Kitchen checklist','✅ Countertops\n✅ Sink\n⬜ Oven\n⬜ Floor',new Date(Date.now()-3600000).toISOString(),new Date(Date.now()-1800000).toISOString());
-
-  // Activity
-  const insertActivity = db.prepare(
-    'INSERT INTO activity (id,type,task_id,task_title,user_id,detail,created_at) VALUES (?,?,?,?,?,?,?)'
-  );
-  insertActivity.run('a1','completed','t4','Cook Sunday dinner','u2','marked as done',new Date(Date.now()-86400000).toISOString());
-  insertActivity.run('a2','commented','t4','Cook Sunday dinner','u4','added a comment',new Date(Date.now()-85000000).toISOString());
-  insertActivity.run('a3','created','t3','Fix leaky faucet – bathroom','u4','created a new task',new Date(Date.now()-86400000).toISOString());
-  insertActivity.run('a4','updated','t1','Deep clean kitchen','u2','changed status to in-progress',new Date(Date.now()-3600000).toISOString());
+  for (const u of PRODUCTION_USERS) {
+    insertUser.run(u.id, u.name, u.role, u.avatar, u.color, u.pin_hash);
+  }
 }
 
 // ── Row → Type mappers ──────────────────────────────────────────────────────
