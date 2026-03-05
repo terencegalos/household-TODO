@@ -3,7 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import type { Task, User, Comment, Note, ActivityItem } from '@/types';
 
-const DB_PATH = path.join(process.cwd(), 'housekeeping.db');
+const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), 'housekeeping.db');
 
 // Singleton to survive Next.js hot-reloads
 const g = global as unknown as { _hkDb?: Database.Database };
